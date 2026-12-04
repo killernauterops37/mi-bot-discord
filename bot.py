@@ -17,6 +17,7 @@ TOKEN = os.getenv("DISCORD_TOKEN")
 #=======================================================================================================================
 #=======================================================================================================================
 intents = discord.Intents.default()
+intents.message_content = True
 ROL_JUGADOR_ID = 1577415392085811321
 client = discord.Client(intents=intents)
 tree = app_commands.CommandTree(client)
@@ -95,32 +96,43 @@ async def on_message(message):
 # Rama de @tree.command
 @tree.command(name="saludo", description="El bot saluda")
 async def saludo(interaction: discord.Interaction):
-    nombre = interaction.user.name
-    await interaction.response.send_message("🤖🎉¡Hola " + nombre + " 🎉🤖")
+    embed = discord.Embed(title="🤖🎉 Saludo 🎉🤖", description=f"🎉¡Hola {interaction.user.name}!🎉", color=discord.Color.blue())
+    await interaction.response.send_message(embed=embed)
 #=======================================================================================================================
 #=======================================================================================================================
 @tree.command(name="suma", description="Suma dos números 1️⃣➕1️⃣")
 async def suma(interaction: discord.Interaction, numero1: int, numero2: int):
+    embed = discord.Embed(title="‼️ Suma de números ‼️", description=f"Has solicitado sumar {numero1} y {numero2}.", color=discord.Color.blue())
+    await interaction.response.send_message(embed=embed)
+
     resultado = numero1 + numero2
-    await interaction.response.send_message("‼️El resultado es: " + str(resultado) + "✏️✏️")
+    embed2 = discord.Embed(title="‼️ Resultado ‼️", description=f"El resultado es: {resultado}", color=discord.Color.green())
+    await interaction.followup.send(embed=embed2)
 #=======================================================================================================================
 #=======================================================================================================================
 @tree.command(name="dado", description="🎲Juego Del dado🎲")
 async def dado(interaction: discord.Interaction):
+    embed = discord.Embed(title="🎲 Juego del Dado 🎲", description="¡Tira el dado y ve qué número sale!", color=discord.Color.blue())
+    embed.set_footer(text="¡Buena suerte!")
     numero = random.randint(1,6)
-    await interaction.response.send_message("🎲 Salio el: " + str(numero) + " 🎲 🎲")
+    embed.add_field(name="Número obtenido", value=f"🎲 {numero} 🎲", inline=False)
+    await interaction.response.send_message(embed=embed)
 #=======================================================================================================================
 #=======================================================================================================================
 @tree.command(name="ranking", description="🏆Muestra quíen ha entrado más veces a jugar🏆")
 async def ranking(interaction: discord.Interaction):
+    embed = discord.Embed(title="🏆 Ranking de jugadores 🏆", description="¡Ve quién ha entrado más veces a jugar!", color=discord.Color.gold())
+    embed.set_footer(text="¡Sigue jugando!")
     if not contador:
-        await interaction.response.send_message(" 🤬 No hay datos de jugadores aún. 🥱💔")
+        embed.add_field(name="No hay datos", value=" 🤬 No hay datos de jugadores aún. 🥱💔", inline=False)
+        await interaction.response.send_message(embed=embed)
         return
     ordenado = sorted(contador.items(), key=lambda x: x[1], reverse=True)
-    texto = "=====🔥Ranking\n"
+    texto = ""
     for posicion, (nombre, cantidad) in enumerate(ordenado[:3], start=1):
         texto = texto + str(posicion) + ".🏆 " + nombre + " - " + str(cantidad) + "veces\n"
-    await interaction.response.send_message(texto)
+    embed.add_field(name="Ranking", value=texto, inline=False)
+    await interaction.response.send_message(embed=embed)
 #=======================================================================================================================
 #=======================================================================================================================
 @tree.command(name="perfil", description="Muestra cuántas veces ha entrado a jugar 🏆")
@@ -129,10 +141,16 @@ async def perfil(interaction: discord.Interaction, miembro: discord.Member = Non
         miembro = interaction.user
     nombre = miembro.name
     veces = contador.get(nombre, 0)
-    await interaction.response.send_message(f"👤 {nombre} ha entrado a jugar {veces} veces 🏆.")
+    embed = discord.Embed(title="👤 Perfil del jugador 👤", description=f" {nombre} ha entrado a jugar {veces} veces 🏆.", color=discord.Color.green())
+    embed.set_thumbnail(url=miembro.display_avatar.url)
+    embed.add_field(name="Número de veces", value=f"🏆 {veces} veces 🏆", inline=False)
+    embed.set_footer(text="¡Sigue jugando!")
+    await interaction.response.send_message(embed=embed)
 #=======================================================================================================================
 #=======================================================================================================================
 if not TOKEN:
     raise RuntimeError("Configura DISCORD_TOKEN en el archivo .env")
 
 client.run(TOKEN)
+#=======================================================================================================================
+#======================================================================================================================
